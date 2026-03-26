@@ -1,0 +1,16 @@
+This dataset contains information on what is served for breakfast, lunch, and dinner each day of the week at the new college dining hall.
+The dataset has the following attributes: 
+Menu Item    
+Serving Size    
+Calories
+Fat (g)
+Saturated Fat (g)
+Cholesterol (mg)
+Sodium (mg)
+Carbohydrate (g)
+Total Fiber (g)
+Sugars (g)
+Protein (g)
+Vitamin C (mg)
+Calcium (mg)
+Iron (mg)

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive nutrition explorer for college dining hall menu - D3.js visualization">
+  <title>Dining Hall Nutrition Explorer | CSC316 A3</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <h1 class="header-title">New College Dining Hall Nutrition Explorer</h1>
+    <p class="header-subtitle">My Personal nutrition helper</p>
+  </header>
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Day:</span>
+      <select id="day-select" class="filter-select" aria-label="Select day of week">
+        <option value="Sunday">Sunday</option>
+        <option value="Monday">Monday</option>
+        <option value="Tuesday">Tuesday</option>
+        <option value="Wednesday">Wednesday</option>
+        <option value="Thursday">Thursday</option>
+        <option value="Friday">Friday</option>
+        <option value="Saturday">Saturday</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Meal:</span>
+      <select id="meal-select" class="filter-select" aria-label="Select meal type">
+        <option value="breakfast">Breakfast</option>
+        <option value="launch">Lunch</option>
+        <option value="dinner">Dinner</option>
+      </select>
+    </div>
+    <div class="filter-group category-filters">
+      <span class="filter-label">Category:</span>
+      <div id="category-filters" class="filter-buttons"></div>
+    </div>
+  </div>
+
+  <main class="main-layout">
+    <section class="left-pane" aria-label="Ingredient library">
+      <h2 class="pane-title" id="pane-title">Ingredient Library</h2>
+      <p id="chart-hint" class="chart-hint" aria-live="polite"></p>
+      <div id="bubble-chart" class="chart-container"></div>
+    </section>
+
+    <section class="right-pane" aria-label="Your plate and nutrition dashboard">
+      <h3 class="profile-title">Personal Profile</h3>
+      <p class="profile-hint">Targets are calculated from your profile (BMR/TDEE).</p>
+      <div id="profile-form" class="profile-form">
+        <div class="profile-row">
+          <label for="profile-gender" class="profile-label">Gender</label>
+          <select id="profile-gender" class="profile-input" aria-label="Select gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+        <div class="profile-row">
+          <label for="profile-height" class="profile-label">Height (cm)</label>
+          <input type="number" id="profile-height" class="profile-input" min="100" max="250" value="170" step="1" placeholder="170" aria-label="Height in centimeters">
+        </div>
+        <div class="profile-row">
+          <label for="profile-weight" class="profile-label">Weight (kg)</label>
+          <input type="number" id="profile-weight" class="profile-input" min="30" max="200" value="70" step="0.1" placeholder="70" aria-label="Weight in kilograms">
+        </div>
+        <div class="profile-row">
+          <label for="profile-age" class="profile-label">Age (years)</label>
+          <input type="number" id="profile-age" class="profile-input" min="15" max="100" value="25" step="1" placeholder="25" aria-label="Age in years">
+        </div>
+        <div class="profile-row">
+          <label for="profile-activity" class="profile-label">Activity</label>
+          <select id="profile-activity" class="profile-input" aria-label="Activity level">
+            <option value="1.2">Sedentary</option>
+            <option value="1.375" selected>Lightly active</option>
+            <option value="1.55">Moderately active</option>
+            <option value="1.725">Very active</option>
+            <option value="1.9">Extra active</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="station-header">
+        <h2 class="pane-title">Processing Station</h2>
+        <p class="station-hint">Click bubbles to add items. Adjust portion size, then confirm to add to your plate.</p>
+      </div>
+      <div id="processing-station" class="processing-station" aria-label="Items awaiting portion adjustment"></div>
+
+      <div class="plate-header">
+        <h2 class="pane-title">Your Plate</h2>
+        <button type="button" id="plate-clear-btn" class="btn-plate-clear" aria-label="Clear plate">Clear</button>
+      </div>
+      <div id="plate-items" class="plate-items"></div>
+      <div id="plate-total-grams" class="plate-total-grams" aria-live="polite"></div>
+
+      <h3 class="dashboard-title">Nutrition Dashboard</h3>
+      <div id="nutrition-dashboard" class="nutrition-dashboard">
+        <div class="bar-row" data-nutrient="calories">
+          <span class="bar-label">Calories</span>
+          <div class="bar-track" id="calories-track">
+            <div class="bar-fill" id="calories-bar" data-target="800"></div>
+            <div class="bar-target" id="calories-target" aria-hidden="true"></div>
+          </div>
+          <span class="bar-value" id="calories-value">0 / 800</span>
+        </div>
+        <div class="bar-row" data-nutrient="protein">
+          <span class="bar-label">Protein (g)</span>
+          <div class="bar-track" id="protein-track">
+            <div class="bar-fill" id="protein-bar" data-target="50"></div>
+            <div class="bar-target" id="protein-target" aria-hidden="true"></div>
+          </div>
+          <span class="bar-value" id="protein-value">0 / 50</span>
+        </div>
+        <div class="bar-row" data-nutrient="fat">
+          <span class="bar-label">Fat (g)</span>
+          <div class="bar-track" id="fat-track">
+            <div class="bar-fill" id="fat-bar" data-target="65"></div>
+            <div class="bar-target" id="fat-target" aria-hidden="true"></div>
+          </div>
+          <span class="bar-value" id="fat-value">0 / TBD</span>
+        </div>
+        <div class="bar-row" data-nutrient="sodium">
+          <span class="bar-label">Sodium (mg)</span>
+          <div class="bar-track" id="sodium-track">
+            <div class="bar-fill" id="sodium-bar" data-target="800"></div>
+            <div class="bar-target" id="sodium-target" aria-hidden="true"></div>
+          </div>
+          <span class="bar-value" id="sodium-value">0 / 800</span>
+        </div>
+      </div>
+      <div id="insight-area" class="insight-area" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <div id="profile-alert-modal" class="modal-overlay" role="alertdialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+      <h3 id="modal-title" class="modal-title">Invalid Input</h3>
+      <p id="modal-message" class="modal-message"></p>
+      <button type="button" id="modal-close-btn" class="modal-close-btn" aria-label="Close">OK</button>
+    </div>
+  </div>
+
+  <div id="calculation-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="calculation-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-wide">
+      <h3 id="calculation-modal-title" class="modal-title">Calculation Method</h3>
+      <div id="calculation-modal-content" class="modal-message"></div>
+      <button type="button" id="calculation-modal-close-btn" class="modal-close-btn" aria-label="Close">OK</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>
+      Data: New College dining hall menu (breakfast, lunch, dinner). Source:
+      <a href="https://fso.ueat.utoronto.ca/FSO/ServiceMenuReport/Today" rel="noopener noreferrer">University of Toronto Food Services menu nutritional information</a>.
+    </p>
+  </footer>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="data/menu_data.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/plate.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/bubbleChart.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
